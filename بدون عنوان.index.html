@@ -1,0 +1,2682 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | نظام إدارة مياه السوفعي المتقدم</title>
+    
+    <meta name="theme-color" content="#0077b6"/>
+    <link rel="manifest" href="/manifest.json">
+  crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --primary: #0077b6;
+            --secondary: #00b4d8;
+            --accent: #90e0ef;
+            --background: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-dark: #212529;
+            --text-light: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --ai-color: #6f42c1;
+            --border-radius: 10px;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --col-a-bg: #f1f8ff;
+            --col-b-bg: #e3f2fd;
+            --col-b-text: #005580;
+            --active-row-bg: #fffbe6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--background);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 280px;
+            min-height: 100vh;
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .logo h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group-sidebar label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--accent);
+        }
+
+        .sidebar select,
+        .sidebar button {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            margin-bottom: 15px;
+            transition: var(--transition);
+        }
+
+        .sidebar select {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--text-dark);
+        }
+
+        .sidebar button {
+            background-color: var(--secondary);
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .sidebar button:hover:not(:disabled) {
+            background-color: #0096c7;
+            transform: scale(1.02);
+        }
+
+        .sidebar button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .sidebar #toggleLateBalancesBtn {
+            background-color: var(--warning);
+            color: var(--text-dark);
+        }
+
+        .sidebar #toggleLateBalancesBtn.active {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+            width: 350px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 12px 20px 12px 50px;
+            border-radius: var(--border-radius);
+            border: 1px solid #ced4da;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.15);
+        }
+
+        .search-container i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .status-indicator {
+            padding: 10px 15px;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            width: fit-content;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--text-light);
+            transition: background-color 0.5s;
+        }
+
+        .status-indicator.saving .status-dot {
+            background-color: var(--warning);
+            animation: pulse 1s infinite alternate;
+        }
+
+        .status-indicator.saved .status-dot {
+            background-color: var(--success);
+        }
+
+        .status-indicator.error .status-dot {
+            background-color: var(--danger);
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 0 8px rgba(255, 193, 7, 0);
+            }
+        }
+
+        .key-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 5px solid var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .metric-card.paid-metric {
+            border-right-color: var(--info);
+        }
+
+        .metric-card.paid-metric .metric-icon {
+            color: var(--info) !important;
+        }
+
+        .metric-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.6;
+        }
+
+        .metric-info h3 {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .metric-info p {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 5px;
+            direction: ltr;
+        }
+
+        .data-section {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        #aiAnalysisSection {
+            background-color: var(--card-bg);
+            border-right: 5px solid var(--ai-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        #aiAnalysisContent {
+            line-height: 1.8;
+            color: var(--text-dark);
+        }
+
+        #aiAnalysisContent h3 {
+            color: var(--ai-color);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            margin-top: 15px;
+        }
+
+        #aiAnalysisContent ul {
+            list-style: none;
+            padding-right: 0;
+            margin-top: 10px;
+        }
+        #aiAnalysisContent ul li {
+            background: #f4f2ff;
+            padding: 10px;
+            margin-bottom: 5px;
+            border-right: 3px solid var(--ai-color);
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 55vh;
+            border-radius: var(--border-radius);
+            overflow-y: scroll;
+        }
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            min-width: 1400px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        th:nth-child(1),
+        td:nth-child(1) {
+            position: sticky;
+            left: 0;
+            z-index: 12;
+            background-color: var(--col-a-bg) !important;
+            box-shadow: 2px 0 3px rgba(0, 0, 0, 0.1);
+        }
+
+        th:nth-child(2),
+        td:nth-child(2) {
+            position: sticky;
+            left: 80px;
+            z-index: 12;
+            background-color: var(--col-b-bg) !important;
+            box-shadow: 2px 0 3px rgba(0, 0, 0, 0.1);
+            text-align: right;
+        }
+
+        th:nth-child(1),
+        th:nth-child(2) {
+            background-color: var(--primary) !important;
+            z-index: 15;
+        }
+
+        tr.total-row td {
+            background-color: #ffe0b2 !important;
+            font-weight: 800;
+            color: #e65100 !important;
+            border-top: 3px solid var(--danger);
+            font-size: 1.05rem;
+            position: sticky;
+            bottom: 0;
+            z-index: 15;
+        }
+
+        tr.total-row td:nth-child(1),
+        tr.total-row td:nth-child(2) {
+            background-color: #ffe0b2 !important;
+            z-index: 16;
+        }
+
+        td.name-cell {
+            text-align: right;
+            font-weight: 700;
+            color: var(--col-b-text) !important;
+        }
+
+        td.number-cell {
+            direction: ltr;
+        }
+
+        .editable {
+            border: 2px solid var(--warning);
+            cursor: text;
+            transition: box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .editable:focus {
+            box-shadow: 0 0 5px var(--success);
+            border: 2px solid var(--success);
+            outline: none;
+            background-color: #f1fff1 !important;
+        }
+
+        tr.active-row {
+            background-color: var(--active-row-bg) !important;
+            border-right: 4px solid var(--warning);
+        }
+
+        .alert-section {
+            background-color: #ffe5e5;
+            border-right: 5px solid var(--danger);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            display: none;
+        }
+
+        .alert-section ul {
+            margin-top: 10px;
+            margin-right: 20px;
+            list-style: disc;
+        }
+
+        .alert-section ul li.error-item {
+            color: var(--danger);
+        }
+
+        .alert-section ul li.warning-item {
+            color: #e65100;
+        }
+
+        .save-notification {
+            position: fixed;
+            bottom: 220px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--success);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .save-notification.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .save-notification.error {
+            background-color: var(--danger);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #onlineStatus {
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: 700;
+            color: white;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            font-size: 0.85rem;
+            transition: background-color 0.3s;
+        }
+
+        .online {
+            background-color: var(--success);
+        }
+
+        .offline {
+            background-color: var(--danger);
+        }
+
+        .sync-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            font-weight: 700;
+        }
+
+        .sync-badge {
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-50%) translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(-50%) translateY(100%);
+                opacity: 0;
+            }
+        }
+
+        .pending-cell {
+            border: 2px dashed var(--warning) !important;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 5px,
+                rgba(255, 193, 7, 0.1) 5px,
+                rgba(255, 193, 7, 0.1) 10px
+            ) !important;
+            transition: none;
+        }
+
+        .synced-cell {
+            animation: highlightSuccess 1s ease-out;
+        }
+
+        @keyframes highlightSuccess {
+            0% {
+                background-color: #d4edda;
+            }
+            100% {
+                background-color: transparent;
+            }
+        }
+
+        /* تبويب للتبديل بين الميزات */
+        .feature-tabs {
+            display: flex;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-light);
+        }
+
+        .tab-button:hover {
+            background-color: rgba(0, 119, 182, 0.1);
+        }
+
+        .tab-button.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: inset 0 -3px 0 white;
+        }
+
+        .feature-content {
+            display: none;
+        }
+
+        .feature-content.active {
+            display: block;
+        }
+
+        /* ===== التنسيقات الجديدة للتقرير الشهري فقط ===== */
+        .monthly-report-content {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            padding: 0;
+        }
+        
+        .monthly-header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .monthly-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        
+        .monthly-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .monthly-controls {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+        
+        .monthly-controls select {
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            min-width: 200px;
+        }
+        
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .refresh-btn:hover {
+            background: #219653;
+        }
+        
+        .auto-refresh-btn {
+            display: inline-block;
+            margin-left: 20px;
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .auto-refresh-btn:hover {
+            background: #2980b9;
+        }
+        
+        .monthly-status {
+            padding: 10px;
+            background: #f1c40f;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .monthly-table-container {
+            overflow-x: auto;
+        }
+        
+        .monthly-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .monthly-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #2c3e50;
+        }
+        
+        .monthly-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        .row2 {
+            background-color: #e0ffe0 !important;
+            font-weight: bold;
+        }
+        
+        .row11 {
+            background-color: #ffe0e0 !important;
+            font-weight: bold;
+        }
+        
+        .monthly-stats {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .monthly-stat-box {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 12px 18px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 140px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .monthly-stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .monthly-stat-label {
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="onlineStatus"></div>
+
+    <div class="dashboard-layout">
+        <div class="sidebar">
+            <div class="logo">
+                <h2><i class="fas fa-water"></i> مشروع السوفعي</h2>
+            </div>
+
+            <div class="feature-tabs">
+                <button class="tab-button active" onclick="switchFeature('dashboard')" data-feature="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم
+                </button>
+                <button class="tab-button" onclick="switchFeature('monthly-report')" data-feature="monthly-report">
+                    <i class="fas fa-chart-line"></i> تقرير القرى
+                </button>
+            </div>
+
+            <div class="control-group-sidebar">
+                <label for="villageSelect">اختيار القرية</label>
+                <select id="villageSelect">
+                    <option value="السوفعي">السوفعي</option>
+                    <option value="العليا">ذي عدين العليا</option>
+                    <option value="السفلى">ذي عدين السفلى</option>
+                    <option value="الشعابي">الشعابي</option>
+                    <option value="الجبل">الجبل</option>
+                    <option value="حيزان">حيزان</option>
+                    <option value="رقش">ذي رقش</option>
+                    <option value="الضرفه">الضرفه</option>
+                </select>
+            </div>
+
+            <div class="control-group-sidebar">
+                <label for="monthSelect">اختيار الشهر</label>
+                <select id="monthSelect">
+                    <option value="شهر 1">شهر 1</option>
+                    <option value="شهر 2">شهر 2</option>
+                    <option value="شهر 3">شهر 3</option>
+                    <option value="شهر 4">شهر 4</option>
+                    <option value="شهر 5">شهر 5</option>
+                    <option value="شهر 6">شهر 6</option>
+                    <option value="شهر 7">شهر 7</option>
+                    <option value="شهر 8">شهر 8</option>
+                    <option value="شهر 9">شهر 9</option>
+                    <option value="شهر 10">شهر 10</option>
+                    <option value="شهر 11">شهر 11</option>
+                    <option value="شهر 12">شهر 12</option>
+                </select>
+            </div>
+
+            <button onclick="dataManager.loadData(true)" id="refreshBtn">
+                <i class="fas fa-sync-alt"></i> تحديث البيانات
+            </button>
+            
+            <button onclick="AI_ANALYSIS_FUNCTION.generateReport()" id="aiAnalysisBtn" style="background-color: var(--ai-color);">
+                <i class="fas fa-robot"></i> مساعد التحليل AI
+            </button>
+
+            <button id="toggleLateBalancesBtn">
+                <i class="fas fa-filter"></i> إظهار المتأخرين (> 5000): الكل
+            </button>
+
+            <button onclick="syncManager.syncImmediately()" id="syncBtn" style="background-color: var(--danger);">
+                <i class="fas fa-upload"></i> مزامنة معلّقة <span class="sync-badge">0</span>
+            </button>
+
+            <button onclick="autoRefreshToggle()" id="autoRefreshBtn" style="background-color: #17a2b8;">
+                <i class="fas fa-sync"></i> التحديث التلقائي: غير مفعل
+            </button>
+
+            <button onclick="startPreloadData()" id="preloadBtn" style="background-color: #6f42c1;">
+                <i class="fas fa-download"></i> تحميل البيانات للعمل بدون نت
+            </button>
+
+            <div style="flex-grow: 1;"></div>
+            <button onclick="exportToExcel()" style="background-color: #28a745;">
+                <i class="fas fa-file-excel"></i> تصدير
+            </button>
+            <button onclick="printTable()" style="background-color: #6c757d;">
+                <i class="fas fa-print"></i> طباعة
+            </button>
+
+        </div>
+
+        <div class="main-content">
+            <!-- محتوى لوحة التحكم -->
+            <div id="dashboard-content" class="feature-content active">
+                <div class="header-section">
+                    <h1 style="font-size: 2rem;">لوحة معلومات المشتركين</h1>
+                    <div class="search-container">
+                        <input type="text" id="searchInput" placeholder="بحث بالاسم أو رقم العداد...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">جاهز</span>
+                </div>
+
+                <div id="aiAnalysisSection" style="margin-bottom: 25px;">
+                    <h2 class="section-title" style="color: var(--ai-color); margin-bottom: 15px;">
+                        <i class="fas fa-brain"></i> تقرير التحليل الذكي للقرية
+                    </h2>
+                    <div id="aiAnalysisContent">
+                        <div style="text-align: center; color: var(--text-light);">
+                            <i class="fas fa-magic fa-4x" style="opacity: 0.2;"></i>
+                            <p style="margin-top: 15px;">اضغط على زر "مساعد التحليل AI" في القائمة الجانبية لتوليد التقرير.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-metrics">
+                    <div class="metric-card" style="border-right-color: #ff0077;">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-fire"></i> إجمالي استهلاك الفئة العليا (م³)</h3>
+                            <p id="totalHighConsumption">0.00</p>
+                        </div>
+                        <i class="metric-icon fas fa-bell" style="color: #ff0077;"></i>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-tint"></i> إجمالي الاستهلاك (م³)</h3>
+                            <p id="totalConsumption">0.00</p>
+                        </div>
+                        <i class="metric-icon fas fa-chart-line" style="color: var(--secondary);"></i>
+                    </div>
+                    <div class="metric-card paid-metric">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-wallet"></i> إجمالي المسلّم/المدفوع</h3>
+                            <p id="totalPaid">0.00</p>
+                        </div>
+                        <i class="metric-icon fas fa-money-check-alt"></i>
+                    </div>
+                    <div class="metric-card" style="border-right-color: var(--success);">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-coins"></i> الإجمالي المطلوب</h3>
+                            <p id="totalRequired">0.00</p>
+                        </div>
+                        <i class="metric-icon fas fa-hand-holding-usd" style="color: var(--success);"></i>
+                    </div>
+                    <div class="metric-card" style="border-right-color: var(--danger);">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-exclamation-triangle"></i> إجمالي المتبقي</h3>
+                            <p id="totalRemaining">0.00</p>
+                        </div>
+                        <i class="metric-icon fas fa-receipt" style="color: var(--danger);"></i>
+                    </div>
+                    <div class="metric-card" style="border-right-color: #ff8000;">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-percent"></i> معدل التحصيل (المدفوع / المطلوب)</h3>
+                            <p id="collectionRate">0.00%</p>
+                        </div>
+                        <i class="metric-icon fas fa-chart-pie" style="color: #ff8000;"></i>
+                    </div>
+                    <div class="metric-card" style="border-right-color: var(--warning);">
+                        <div class="metric-info">
+                            <h3><i class="fas fa-users"></i> إجمالي المشتركين</h3>
+                            <p id="totalSubscribers">0</p>
+                        </div>
+                        <i class="metric-icon fas fa-user-check" style="color: var(--warning);"></i>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid var(--accent); padding-bottom: 10px;">
+                        <h2 class="section-title" style="margin: 0; border-bottom: none;"><i class="fas fa-chart-area"></i> ملخص الأداء الشهري</h2>
+
+                        <button onclick="toggleAlertsDisplay()" id="toggleAlertsBtn" style="
+                            background-color: var(--info);
+                            color: white;
+                            padding: 8px 15px;
+                            border: none;
+                            border-radius: var(--border-radius);
+                            cursor: pointer;
+                            font-family: 'Tajawal', sans-serif;
+                            font-weight: 500;
+                            transition: var(--transition);
+                        ">
+                            <i class="fas fa-eye"></i> إظهار التنبيهات
+                        </button>
+                    </div>
+                    <div id="alertSection" class="alert-section" style="display: none;">
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px;">
+                        <div style="flex: 2; min-width: 350px; max-width: 65%; height: 300px; padding: 10px;">
+                            <canvas id="consumptionChart"></canvas>
+                        </div>
+                        <div style="flex: 1; min-width: 200px; max-width: 30%; height: 300px; padding: 10px;">
+                            <canvas id="paymentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h2 class="section-title"><i class="fas fa-table"></i> جدول بيانات القراءات</h2>
+                    <div class="table-container">
+                        <table id="dataTable">
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- محتوى تقرير القرى الشهري الجديد -->
+            <div id="monthly-report-content" class="feature-content">
+                <div class="monthly-report-content">
+                    <div class="monthly-header">
+                        <h1><i class="fas fa-chart-line"></i> تقرير متابعة القرى الشهري</h1>
+                        <p class="monthly-subtitle">عرض تفصيلي للإيرادات والمستحقات (يتم تحديث البيانات تلقائياً)</p>
+                        
+                        <div class="monthly-stats">
+                            <div class="monthly-stat-box">
+                                <div class="monthly-stat-value" id="total-villages">8</div>
+                                <div class="monthly-stat-label">عدد القرى</div>
+                            </div>
+                            <div class="monthly-stat-box">
+                                <div class="monthly-stat-value" id="total-months">...</div>
+                                <div class="monthly-stat-label">عدد الأشهر المتاحة</div>
+                            </div>
+                            <div class="monthly-stat-box">
+                                <div class="monthly-stat-value" id="total-remaining">...</div>
+                                <div class="monthly-stat-label">إجمالي المتبقي</div>
+                            </div>
+                            <div class="monthly-stat-box">
+                                <div class="monthly-stat-value" id="last-month">...</div>
+                                <div class="monthly-stat-label">آخر شهر متاح</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="monthly-controls">
+                        <label>اختر الشهر: </label>
+                        <select id="monthlyReportMonthSelect">
+                            <option value="">-- اختر --</option>
+                        </select>
+                        
+                        <button class="refresh-btn" onclick="loadMonthlyData()">🔄 تحديث البيانات</button>
+                        
+                        <div class="auto-refresh-btn" onclick="toggleMonthlyAutoRefresh()">
+                            <span id="autoRefreshStatus">⏰ التحديث التلقائي: غير مفعل</span>
+                        </div>
+                        
+                        <div class="monthly-status" id="monthlyStatusMessage">جاهز للتحميل</div>
+                    </div>
+                    
+                    <div id="monthlyTables" class="monthly-table-container"></div>
+                    
+                    <p style="text-align: center; padding: 15px; color: #666; font-size: 0.9rem;">
+                        <i class="fas fa-database"></i> تم تصميم النظام لسحب البيانات مباشرة من Google Sheets.
+                    </p>
+                </div>
+            </div>
+
+            <footer>
+                <p>© 2025 مشروع مياه السوفعي. تصميم وتطوير متقدم.</p>
+            </footer>
+        </div>
+    </div>
+
+    <div class="save-notification" id="saveNotification">
+        <i class="fas fa-check-circle"></i>
+        <span>تم حفظ البيانات بنجاح</span>
+    </div>
+
+    <script>
+        // ====== الكود الأصلي للوحة التحكم (بدون تغيير) ======
+        // *** 1. روابط الـ API والثوابت ***
+        const villageAPIs = {
+            "السوفعي": "https://script.google.com/macros/s/AKfycbzwXSZnF2GYR4QkFRNm2jZRJva3hO5I6cN_V8FPbrO5MfE7xNPgrYM9BcSTTJXzGJxu_g/exec",
+            "العليا": "https://script.google.com/macros/s/AKfycbzWh95d1dHAyA-2zEt0i-Xyfksy7nqb8FW_06kHi1bXwOHz5jl68e8w2O39DkAoGE113w/exec",
+            "السفلى": "https://script.google.com/macros/s/AKfycbww8Y-rpAzguvtRLKfr-YY6rxxEKORltnNO7nU4YgbU7FG_pJST_eHSucbI1tSKKEER/exec",
+            "الشعابي": "https://script.google.com/macros/s/AKfycbxaQNudVzWAaGCDcpELtKjo0c_A-Aj4daUgN_uvIqIlj-6Ic7_So1p9OxnDp-ZMl-h5/exec",
+            "الجبل": "https://script.google.com/macros/s/AKfycby577DGxyUbZn9oNNxphD7ceQEXv_h1Ye8vFjNMcOW7do2uPjO3Nk6UBUOe8Lfn8WtT/exec",
+            "حيزان": "https://script.google.com/macros/s/AKfycbwvhixiyLLtZ7swfaCnR11zBnL98IBxWMJnmWYZujpf-1HIAyjsIbl9eq0qsJAnO7XljQ/exec",
+            "رقش": "https://script.google.com/macros/s/AKfycbxACSFMAIY-BS_IOmZ_60Hnvj-ahknkk-gdprjvN7bI__4GMI-qHk_ljoYRJKRLj6RH/exec",
+            "الضرفه": "https://script.google.com/macros/s/AKfycbyyM_hSMNTQ5ollarLyjO1X98dMfGPTaatMsIYjV4Wpjn-9n_SvsFe9XWLZUcxj-_HL/exec"
+        };
+
+        const COLUMN_HEADERS = [
+            { letter: "A", icon: "fas fa-hashtag", label: "رقم العداد", col: 0, width: "80px" },
+            { letter: "B", icon: "fas fa-user", label: "الاسم", col: 1, width: "200px" },
+            { letter: "C", icon: "fas fa-tachometer-alt", label: "قراءة سابقة", col: 2 },
+            { letter: "D", icon: "fas fa-tachometer-alt", label: "قراءة حالية", col: 3, editable: true, validation: 'reading' },
+            { letter: "E", icon: "fas fa-cube", label: "الاستهلاك (1-8م³)", col: 4 },
+            { letter: "F", icon: "fas fa-cube", label: "الاستهلاك (9م³ فأكثر)", col: 5 },
+            { letter: "G", icon: "fas fa-dollar-sign", label: "قيمة الاستهلاك", col: 6 },
+            { letter: "H", icon: "fas fa-home", label: "رسوم ثابتة", col: 7 },
+            { letter: "I", icon: "fas fa-calendar-alt", label: "متأخرات سابقة", col: 8 },
+            { letter: "J", icon: "fas fa-funnel-dollar", label: "الإجمالي المطلوب", col: 9 },
+            { letter: "K", icon: "fas fa-hand-holding-usd", label: "إيرادات أخرى", col: 10, editable: true, validation: 'paid' },
+            { letter: "L", icon: "fas fa-money-check-alt", label: "المسلم", col: 11, editable: true, validation: 'paid' },
+            { letter: "M", icon: "fas fa-receipt", label: "المتبقي", col: 12 },
+            { letter: "N", icon: "fas fa-sticky-note", label: "ملاحظات", col: 13, editable: true, validation: 'text' },
+        ];
+
+        const FIXED_RATES = {
+            fixedFee: 500,
+            tariffF1: 200,
+            tariffF2: 400,
+            threshold: 8
+        };
+
+        const SYNC_CONFIG = {
+            maxRetries: 3,
+            retryDelay: 2000,
+            batchSize: 5,
+            syncOnConnect: true,
+            syncInterval: 10000,
+            offlineTTL: 7 * 24 * 60 * 60 * 1000
+        };
+
+        const DB_NAME = 'WaterManagementDB_V3';
+        const DB_VERSION = 4;
+        const STORE_NAME = 'villageData';
+        const SYNC_STORE = 'syncQueue';
+
+        const SAVE_DELAY = 500;
+        const LATE_BALANCE_THRESHOLD = 5000;
+        let db = null;
+        let autoRefreshInterval = null;
+        let isAutoRefresh = false;
+        let alertsVisible = false;
+
+        // عناصر واجهة المستخدم
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const autoRefreshBtn = document.getElementById('autoRefreshBtn');
+        const syncBtn = document.getElementById('syncBtn');
+        const onlineStatusEl = document.getElementById('onlineStatus');
+        const searchInput = document.getElementById('searchInput');
+        const monthSelect = document.getElementById('monthSelect');
+        const villageSelect = document.getElementById('villageSelect');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const alertSection = document.getElementById('alertSection');
+        const toggleLateBalancesBtn = document.getElementById('toggleLateBalancesBtn');
+        let toggleAlertsBtn = document.getElementById('toggleAlertsBtn');
+        const aiAnalysisSection = document.getElementById('aiAnalysisSection');
+        const aiAnalysisContent = document.getElementById('aiAnalysisContent');
+        const aiAnalysisBtn = document.getElementById('aiAnalysisBtn');
+
+        // عناصر المقاييس
+        const totalConsumptionEl = document.getElementById('totalConsumption');
+        const totalHighConsumptionEl = document.getElementById('totalHighConsumption');
+        const totalPaidEl = document.getElementById('totalPaid');
+        const totalRequiredEl = document.getElementById('totalRequired');
+        const totalRemainingEl = document.getElementById('totalRemaining');
+        const totalSubscribersEl = document.getElementById('totalSubscribers');
+        const collectionRateEl = document.getElementById('collectionRate');
+        const tableBody = document.getElementById('dataTable');
+
+        // الرسوم البيانية
+        let consumptionChartInstance = null;
+        let paymentChartInstance = null;
+        const cellSaveTimers = new Map();
+
+        // *** مخزن البيانات المركزية ***
+        class DataManager {
+            constructor() {
+                this.currentData = [];
+                this.filteredData = [];
+                this.API_URL = "";
+                this.metrics = {};
+                this.showLateBalancesOnly = false;
+                this.refreshTimer = null;
+            }
+
+            get activeData() {
+                return this.currentData.slice(2, this.currentData.length - 1);
+            }
+
+            get totalRowIndex() {
+                return this.currentData.length > 0 ? this.currentData.length - 1 : -1;
+            }
+
+            async loadData(forceRefresh = false) {
+                const village = villageSelect.value;
+                const month = monthSelect.value;
+                this.API_URL = villageAPIs[village];
+                refreshBtn.disabled = true;
+
+                updateStatus('جاري تحميل البيانات...', true);
+
+                try {
+                    let rawData = null;
+                    let dataSource = 'محلي';
+
+                    rawData = await getLocalData(village, month);
+
+                    if ((!rawData || forceRefresh) && navigator.onLine) {
+                        dataSource = 'سيرفر';
+                        const timestamp = new Date().getTime();
+                        const res = await fetch(`${this.API_URL}?sheet=${encodeURIComponent(month)}&t=${timestamp}`, { signal: AbortSignal.timeout(15000) });
+                        rawData = await res.json();
+
+                        if (rawData && rawData.error) throw new Error(rawData.error);
+
+                        await saveDataLocally(village, month, rawData);
+                    } else if (!rawData) {
+                        throw new Error("لا توجد بيانات متاحة");
+                    }
+
+                    this.currentData = rawData.map((row, index) => {
+                        if (index > 1 && index < rawData.length - 1) {
+                            return calculateDerivedData(row);
+                        }
+                        return row;
+                    });
+
+                    this.metrics = this.updateKeyMetrics(this.currentData);
+
+                    this.applyFiltersAndSearch();
+
+                    updateAlerts(this.activeData);
+                    initCharts(this.metrics, this.activeData);
+                    updateStatus(`تم تحميل ${this.activeData.length} مشترك (${dataSource})`);
+
+                } catch (error) {
+                    console.error("خطأ في تحميل البيانات:", error);
+                    renderErrorTable(`خطأ في تحميل البيانات: ${error.message}`);
+                    updateStatus('خطأ في تحميل البيانات', false, true);
+                } finally {
+                    refreshBtn.disabled = false;
+                    syncManager.updateSyncUI();
+                }
+            }
+
+            toggleLateBalances() {
+                this.showLateBalancesOnly = !this.showLateBalancesOnly;
+
+                toggleLateBalancesBtn.classList.toggle('active', this.showLateBalancesOnly);
+                toggleLateBalancesBtn.innerHTML = `<i class="fas fa-filter"></i> إظهار المتأخرين (> 5000): ${this.showLateBalancesOnly ? 'المتأخرون فقط' : 'الكل'}`;
+
+                this.applyFiltersAndSearch();
+            }
+
+            applyFiltersAndSearch() {
+                const searchTerm = searchInput.value.trim().toLowerCase();
+
+                let activeRows = this.currentData.slice(2, this.totalRowIndex);
+                
+                if (this.showLateBalancesOnly) {
+                    activeRows = activeRows.filter(row => {
+                        const remaining = parseFloat(row[12]) || 0;
+                        return remaining > LATE_BALANCE_THRESHOLD;
+                    });
+                }
+
+                if (searchTerm !== '') {
+                    activeRows = activeRows.filter(row => {
+                        const meterId = row[0]?.toString().toLowerCase() || '';
+                        const name = row[1]?.toString().toLowerCase() || '';
+
+                        return name.includes(searchTerm) || meterId.includes(searchTerm);
+                    });
+                }
+
+                if (this.currentData.length > 0) {
+                    this.filteredData = [this.currentData[0], this.currentData[1], ...activeRows, this.currentData[this.totalRowIndex]];
+                } else {
+                    this.filteredData = [];
+                }
+
+                renderTable(this.filteredData);
+                const actualDataRows = this.filteredData.length > 2 ? this.filteredData.length - 3 : 0;
+                updateStatus(`عرض ${actualDataRows} مشترك من ${this.currentData.length - 3}`);
+            }
+
+            updateKeyMetrics(data) {
+                if (!data || data.length < 3) {
+                    totalConsumptionEl.textContent = formatNumber(0);
+                    totalHighConsumptionEl.textContent = formatNumber(0);
+                    totalRequiredEl.textContent = formatNumber(0, true);
+                    totalRemainingEl.textContent = formatNumber(0, true);
+                    totalSubscribersEl.textContent = formatNumber(0);
+                    totalPaidEl.textContent = formatNumber(0, true);
+                    collectionRateEl.textContent = "0.00%";
+                    return {};
+                }
+
+                const activeData = data.slice(2, data.length - 1);
+
+                const totalConsF1 = activeData.reduce((sum, row) => sum + (parseFloat(row[4]) || 0), 0);
+                const totalConsF2 = activeData.reduce((sum, row) => sum + (parseFloat(row[5]) || 0), 0);
+                const totalConsumption = totalConsF1 + totalConsF2;
+
+                const totalRequired = activeData.reduce((sum, row) => sum + (parseFloat(row[9]) || 0), 0);
+                const totalPaid = activeData.reduce((sum, row) => sum + (parseFloat(row[11]) || 0), 0);
+                const totalRemaining = activeData.reduce((sum, row) => sum + (parseFloat(row[12]) || 0), 0);
+                const totalSubscribers = activeData.length;
+
+                const collectionRate = totalRequired > 0 ? (totalPaid / totalRequired) * 100 : 0;
+
+                totalConsumptionEl.textContent = formatNumber(totalConsumption);
+                totalHighConsumptionEl.textContent = formatNumber(totalConsF2);
+                totalRequiredEl.textContent = formatNumber(totalRequired);
+                totalRemainingEl.textContent = formatNumber(totalRemaining);
+                totalSubscribersEl.textContent = formatNumber(totalSubscribers, false, 0);
+                totalPaidEl.textContent = formatNumber(totalPaid);
+                collectionRateEl.textContent = `${formatNumber(collectionRate)}%`;
+
+                if (data.length > 2) {
+                    const totalRow = data[data.length - 1];
+                    totalRow[4] = totalConsF1.toFixed(2);
+                    totalRow[5] = totalConsF2.toFixed(2);
+                    totalRow[9] = totalRequired.toFixed(2);
+                    totalRow[11] = totalPaid.toFixed(2);
+                    totalRow[12] = totalRemaining.toFixed(2);
+
+                    this.updateFooterRow(totalRow);
+                }
+
+                return { totalConsumption, totalRequired, totalRemaining, totalSubscribers, totalPaid, totalHighConsumption: totalConsF2, collectionRate, totalConsF1, totalConsF2 };
+            }
+
+            updateRowCells(originalIndex, newRow) {
+                const globalRowIndex = dataManager.filteredData.findIndex(row => row === dataManager.currentData[originalIndex]);
+
+                if (globalRowIndex === -1) {
+                    if (!this.showLateBalancesOnly || (parseFloat(newRow[12]) || 0) > LATE_BALANCE_THRESHOLD) {
+                        this.applyFiltersAndSearch();
+                    }
+                    return;
+                }
+
+                const tr = tableBody.rows[globalRowIndex + 1];
+                if (!tr) return;
+
+                const consumptionF2 = parseFloat(newRow[5]) || 0;
+
+                tr.classList.remove('active-row');
+                tr.style.backgroundColor = (consumptionF2 > 0) ? 'rgba(0, 180, 216, 0.1)' : '';
+                tr.style.borderRight = (consumptionF2 > 0) ? '4px solid var(--secondary)' : '';
+
+                for (let c = 0; c < COLUMN_HEADERS.length; c++) {
+                    const td = tr.cells[c];
+                    let cellValue = newRow[c] !== undefined ? newRow[c] : "";
+
+                    if (c === 0 || (c >= 2 && c <= 12)) {
+                        td.textContent = formatNumber(cellValue, false, c);
+                    } else {
+                        td.textContent = cellValue;
+                    }
+
+                    if (c === 1) {
+                        td.classList.add("name-cell");
+                    }
+
+                    if (c === 5 && consumptionF2 > 0) {
+                        td.style.backgroundColor = 'var(--secondary)';
+                        td.style.color = 'white';
+                        td.style.fontWeight = 'bold';
+                    } else if (c === 5) {
+                        td.style.backgroundColor = '';
+                        td.style.color = '';
+                        td.style.fontWeight = '';
+                    }
+
+                    if (c === 12 && !isNaN(newRow[c]) && parseFloat(newRow[c]) >= LATE_BALANCE_THRESHOLD) {
+                        td.style.backgroundColor = 'var(--danger)';
+                        td.style.color = 'white';
+                        td.style.fontWeight = 'bold';
+                    } else if (c === 12) {
+                        td.style.backgroundColor = '';
+                        td.style.color = '';
+                        td.style.fontWeight = '';
+                    }
+                }
+
+                this.metrics = this.updateKeyMetrics(this.currentData);
+                initCharts(this.metrics, this.activeData);
+                updateAlerts(this.activeData);
+            }
+
+            updateFooterRow(totalRow) {
+                const totalRowIndex = dataManager.filteredData.findIndex(row => row === totalRow);
+                if (totalRowIndex === -1) return;
+
+                const tr = tableBody.rows[totalRowIndex + 1];
+                if (!tr) return;
+
+                const colsToUpdate = [4, 5, 9, 11, 12];
+                colsToUpdate.forEach(c => {
+                    const td = tr.cells[c];
+                    td.textContent = formatNumber(totalRow[c], false, c);
+                });
+            }
+
+            startAutoRefresh() {
+                const refreshInterval = 30000;
+
+                this.stopAutoRefresh();
+
+                console.log('✅ Auto-refresh started. Polling Sheets every 30 seconds.');
+
+                this.refreshTimer = setInterval(() => {
+                    if (navigator.onLine) {
+                        this.loadData(true);
+                        console.log('Auto-refresh triggered.');
+                    }
+                }, refreshInterval);
+            }
+
+            stopAutoRefresh() {
+                if (this.refreshTimer) {
+                    clearInterval(this.refreshTimer);
+                    this.refreshTimer = null;
+                    console.log('⛔ Auto-refresh stopped.');
+                }
+            }
+        }
+
+        const dataManager = new DataManager();
+
+        // *** 2. نظام المزامنة الفورية (SyncManager) ***
+        class SyncManager {
+            constructor() {
+                this.isSyncing = false;
+                this.pendingTasks = new Map();
+            }
+
+            async addSyncTask(task) {
+                const taskId = Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+                const taskWithMeta = {
+                    ...task,
+                    id: taskId,
+                    retryCount: 0,
+                    status: 'pending'
+                };
+
+                await this.saveTaskToDB(taskWithMeta);
+
+                this.updateSyncUI();
+
+                if (navigator.onLine) setTimeout(() => this.syncImmediately(), 100);
+
+                return taskId;
+            }
+
+            async syncImmediately() {
+                if (this.isSyncing || !navigator.onLine) return;
+
+                this.isSyncing = true;
+                this.showSyncIndicator();
+
+                try {
+                    const tasks = await this.getPendingTasksFromDB();
+                    if (tasks.length === 0) return;
+
+                    const batches = this.chunkArray(tasks, SYNC_CONFIG.batchSize);
+                    let totalSuccess = 0;
+
+                    for (const batch of batches) {
+                        const results = await this.processBatch(batch);
+                        totalSuccess += results.success;
+                        if (!navigator.onLine) break;
+                    }
+
+                    if (totalSuccess > 0) {
+                        showSaveNotification(true, `تمت مزامنة ${totalSuccess} تغييراً بنجاح. جاري تحديث الحسابات.`);
+                        
+                        setTimeout(() => dataManager.loadData(true), 1500);
+                    }
+                } catch (error) {
+                    console.error('خطأ في المزامنة:', error);
+                } finally {
+                    this.isSyncing = false;
+                    this.updateSyncUI();
+                    this.hideSyncIndicator();
+                }
+            }
+
+            async processBatch(batch) {
+                const results = { success: 0, failed: 0 };
+
+                const promises = batch.map(async (task) => {
+                    try {
+                        const apiUrl = villageAPIs[task.village];
+                        const colIndex = COLUMN_HEADERS.find(h => h.letter === task.col).col;
+
+                        const res = await fetch(apiUrl, {
+                            method: "POST",
+                            body: new URLSearchParams({
+                                sheet: task.sheet,
+                                row: task.row,
+                                col: task.col,
+                                value: task.value
+                            }),
+                            signal: AbortSignal.timeout(10000)
+                        });
+
+                        const text = await res.text();
+                        if (res.ok && !text.includes('error')) {
+                            await this.markTaskComplete(task.id);
+                            this.highlightSyncedCell(task.row - 1, colIndex);
+                            results.success++;
+                        } else {
+                            throw new Error(`Server Error: ${text}`);
+                        }
+
+                    } catch (error) {
+                        console.warn(`فشل مهمة ${task.id}:`, error);
+                        task.retryCount++;
+
+                        if (task.retryCount >= SYNC_CONFIG.maxRetries) {
+                            await this.markTaskFailed(task.id, error.message);
+                            results.failed++;
+                        } else {
+                            task.status = 'pending';
+                            await this.updateTaskInDB(task);
+                        }
+                    }
+                });
+
+                await Promise.allSettled(promises);
+                return results;
+            }
+
+            highlightSyncedCell(originalIndex, colIndex) {
+                const globalRowIndex = dataManager.filteredData.findIndex(row => row === dataManager.currentData[originalIndex]);
+                if (globalRowIndex === -1) return;
+
+                const table = document.getElementById('dataTable');
+                const row = table.rows[globalRowIndex + 1];
+
+                if (row) {
+                    const cell = row.cells[colIndex];
+                    if (cell) {
+                        cell.classList.remove('pending-cell');
+                        cell.title = "";
+                        cell.classList.add('synced-cell');
+                        setTimeout(() => cell.classList.remove('synced-cell'), 1000);
+                    }
+                }
+            }
+
+            showSyncIndicator() {
+                let indicator = document.getElementById('syncIndicator');
+                if (!indicator) {
+                    indicator = document.createElement('div');
+                    indicator.id = 'syncIndicator';
+                    indicator.className = 'sync-indicator';
+                    indicator.innerHTML = `
+                        <i class="fas fa-sync-alt fa-spin"></i>
+                        <span>جاري مزامنة التغييرات...</span>
+                    `;
+                    document.body.appendChild(indicator);
+                }
+            }
+
+            hideSyncIndicator() {
+                const indicator = document.getElementById('syncIndicator');
+                if (indicator) {
+                    indicator.style.animation = 'slideOut 0.3s ease-out';
+                    setTimeout(() => indicator.remove(), 300);
+                }
+            }
+
+            async updateSyncUI() {
+                const tasks = await this.getPendingTasksFromDB();
+                const count = tasks.length;
+
+                const badge = syncBtn.querySelector('.sync-badge');
+                if (badge) {
+                    badge.textContent = count;
+                }
+
+                syncBtn.innerHTML = `<i class="fas fa-upload ${count > 0 ? 'fa-shake' : ''}"></i>
+                                    مزامنة معلّقة <span class="sync-badge">${count}</span>`;
+                syncBtn.style.backgroundColor = count > 0 ? 'var(--danger)' : '#6c757d';
+                syncBtn.disabled = count === 0;
+            }
+
+            async saveTaskToDB(task) {
+                if (!db) return;
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([SYNC_STORE], 'readwrite');
+                    const store = transaction.objectStore(SYNC_STORE);
+                    store.put(task);
+                    transaction.oncomplete = () => resolve();
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            async getPendingTasksFromDB() {
+                if (!db) return [];
+
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([SYNC_STORE], 'readonly');
+                    const store = transaction.objectStore(SYNC_STORE);
+                    const index = store.index('status');
+                    const request = index.getAll('pending');
+
+                    request.onsuccess = () => resolve(request.result || []);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+
+            async markTaskComplete(taskId) {
+                if (!db) return;
+
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([SYNC_STORE], 'readwrite');
+                    const store = transaction.objectStore(SYNC_STORE);
+                    store.delete(taskId);
+
+                    transaction.oncomplete = () => resolve();
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            async markTaskFailed(taskId, error) {
+                if (!db) return;
+
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([SYNC_STORE], 'readwrite');
+                    const store = transaction.objectStore(SYNC_STORE);
+
+                    const request = store.get(taskId);
+                    request.onsuccess = () => {
+                        const task = request.result;
+                        if (task) {
+                            task.status = 'failed';
+                            task.error = error;
+                            store.put(task);
+                        }
+                    };
+
+                    transaction.oncomplete = () => resolve();
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            async updateTaskInDB(task) {
+                if (!db) return;
+
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction([SYNC_STORE], 'readwrite');
+                    const store = transaction.objectStore(SYNC_STORE);
+                    store.put(task);
+
+                    transaction.oncomplete = () => resolve();
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            }
+
+            chunkArray(array, size) {
+                const chunks = [];
+                for (let i = 0; i < array.length; i += size) {
+                    chunks.push(array.slice(i, i + size));
+                }
+                return chunks;
+            }
+        }
+
+        const syncManager = new SyncManager();
+
+        // *** 3. وظائف قاعدة بيانات المحلية (IndexedDB) ***
+        async function openDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const store = db.createObjectStore(STORE_NAME, { keyPath: ['village', 'month'] });
+                        store.createIndex('village_month', ['village', 'month'], { unique: true });
+                    }
+
+                    if (!db.objectStoreNames.contains(SYNC_STORE)) {
+                        const syncStore = db.createObjectStore(SYNC_STORE, { keyPath: 'id' });
+                        syncStore.createIndex('status', 'status', { unique: false });
+                    }
+                };
+            });
+        }
+
+        async function saveDataLocally(village, month, data) {
+            if (!db) return;
+
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readwrite');
+                const store = transaction.objectStore(STORE_NAME);
+
+                store.put({
+                    village: village,
+                    month: month,
+                    data: data,
+                    timestamp: Date.now(),
+                    synced: true
+                });
+
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error);
+            });
+        }
+
+        async function getLocalData(village, month) {
+            if (!db) return null;
+
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([STORE_NAME], 'readonly');
+                const store = transaction.objectStore(STORE_NAME);
+                store.get([village, month]).onsuccess = (e) => resolve(e.target.result?.data);
+            });
+        }
+
+        // *** 4. وظائف الحسابات الأساسية والتحقق من الصحة ***
+        function calculateDerivedData(row) {
+            const newRow = [...row];
+            for (let i = 2; i <= 12; i++) {
+                const num = parseFloat(newRow[i]);
+                newRow[i] = isNaN(num) ? "0.00" : num.toFixed(2);
+            }
+            return newRow;
+        }
+
+        function recalculateRow(row, updatedColIndex, updatedValue) {
+            const newRow = [...row];
+            const cleanValue = parseFloat(updatedValue) || 0;
+            
+            newRow[updatedColIndex] = cleanValue.toFixed(2);
+            
+            const prevReading = parseFloat(newRow[2]) || 0;
+            const currentReading = parseFloat(newRow[3]) || 0;
+            const fixedFee = parseFloat(newRow[7]) || 0;
+            const lateBalance = parseFloat(newRow[8]) || 0;
+            const otherRevenue = parseFloat(newRow[10]) || 0;
+            const paidAmount = parseFloat(newRow[11]) || 0;
+            
+            if (updatedColIndex === 3) {
+                const consumption = Math.max(0, currentReading - prevReading);
+                
+                let consF1 = 0;
+                let consF2 = 0;
+                
+                if (consumption > 0) {
+                    if (consumption <= FIXED_RATES.threshold) {
+                        consF1 = consumption;
+                    } else {
+                        consF1 = FIXED_RATES.threshold;
+                        consF2 = consumption - FIXED_RATES.threshold;
+                    }
+                }
+                
+                const valueF1 = consF1 * FIXED_RATES.tariffF1;
+                const valueF2 = consF2 * FIXED_RATES.tariffF2;
+                const totalConsumptionValue = valueF1 + valueF2;
+
+                newRow[4] = consF1.toFixed(2);
+                newRow[5] = consF2.toFixed(2);
+                newRow[6] = totalConsumptionValue.toFixed(2);
+            }
+            
+            const totalConsumptionValue = parseFloat(newRow[6]) || 0;
+
+            const totalRequired = totalConsumptionValue + fixedFee + lateBalance + otherRevenue;
+            newRow[9] = totalRequired.toFixed(2);
+
+            const remaining = totalRequired - paidAmount;
+            newRow[12] = remaining.toFixed(2);
+
+            return newRow;
+        }
+
+        function validateCellInput(colIndex, newValue, rowData) {
+            const colDef = COLUMN_HEADERS.find(h => h.col === colIndex);
+
+            if (!colDef || !colDef.validation) return { isValid: true, message: "" };
+
+            if (colDef.validation === 'text') {
+                return { isValid: true, message: "" };
+            }
+
+            const cleanedValue = String(newValue).replace(/,/g, '').trim();
+            const numValue = parseFloat(cleanedValue);
+            const prevReading = parseFloat(rowData[2]) || 0;
+            
+            if ((colIndex === 11 || colIndex === 10) && (cleanedValue === "" || cleanedValue === "0")) {
+                return { isValid: true, message: "" };
+            }
+
+            if (isNaN(numValue)) {
+                return { isValid: false, message: "يجب إدخال قيمة رقمية صحيحة." };
+            }
+            
+            if (numValue < 0 && colIndex !== 11 && colIndex !== 10) {
+                return { isValid: false, message: "لا يمكن إدخال قيمة سالبة في هذا الحقل." };
+            }
+
+            if (colDef.validation === 'reading') {
+                if (numValue < prevReading) {
+                    return { isValid: false, message: `القراءة الحالية (${numValue}) لا يمكن أن تكون أقل من القراءة السابقة (${prevReading}).` };
+                }
+            }
+
+            return { isValid: true, message: "" };
+        }
+
+        async function saveCell(originalIndex, colIndex, cell) {
+            const rowData = dataManager.currentData[originalIndex];
+            const colDef = COLUMN_HEADERS.find(h => h.col === colIndex);
+
+            let rawValue = cell.textContent.trim();
+            let valueToSend = String(rawValue).replace(/,/g, '').trim();
+            
+            if (colIndex === 11 || colIndex === 10) {
+                 valueToSend = (valueToSend === "") ? "0" : valueToSend;
+            }
+
+            const validation = validateCellInput(colIndex, rawValue, rowData);
+            if (!validation.isValid) {
+                showSaveNotification(false, validation.message);
+                const oldValue = dataManager.currentData[originalIndex][colIndex];
+                cell.textContent = formatNumber(oldValue, false, colIndex);
+                cell.focus();
+                return;
+            }
+
+            const colLetter = colDef.letter;
+
+            let newRow = rowData;
+            if (colIndex !== 13) {
+                newRow = recalculateRow(rowData, colIndex, valueToSend);
+            }
+            
+            dataManager.currentData[originalIndex] = newRow;
+            
+            dataManager.updateRowCells(originalIndex, newRow);
+
+            await saveDataLocally(villageSelect.value, monthSelect.value, dataManager.currentData);
+
+            const taskId = await syncManager.addSyncTask({
+                sheet: monthSelect.value,
+                row: originalIndex + 1,
+                col: colLetter,
+                value: valueToSend,
+                village: villageSelect.value,
+                timestamp: Date.now()
+            });
+
+            const globalRowIndex = dataManager.filteredData.findIndex(row => row === dataManager.currentData[originalIndex]);
+            if (globalRowIndex !== -1) {
+                const tableRow = tableBody.rows[globalRowIndex + 1];
+                if (tableRow && tableRow.cells[colIndex]) {
+                    tableRow.cells[colIndex].classList.add('pending-cell');
+                    tableRow.cells[colIndex].title = "تغيير معلق - جاري المزامنة";
+                }
+            }
+
+            updateStatus('تم حفظ التغيير محلياً وتحديث الحسابات وجاهز للمزامنة');
+        }
+
+        // *** 5. وظائف الواجهة ***
+        function renderTable(data) {
+            tableBody.innerHTML = "";
+
+            if (!data || data.length < 3) {
+                renderErrorTable('لا توجد بيانات أو نتائج مطابقة.');
+                return;
+            }
+
+            const headerRow = document.createElement("tr");
+            COLUMN_HEADERS.forEach(col => {
+                const th = document.createElement("th");
+                th.style.width = col.width || 'auto';
+                th.innerHTML = `<i class="${col.icon}"></i> ${col.letter} <br> <span>${col.label}</span>`;
+                headerRow.appendChild(th);
+            });
+            tableBody.appendChild(headerRow);
+
+            data.forEach((row, rIndex) => {
+                if (rIndex === 0) return;
+
+                const tr = document.createElement("tr");
+                const originalIndex = dataManager.currentData.findIndex(d => d === row);
+                const isTotalRow = originalIndex === dataManager.totalRowIndex;
+                
+                const isInfoRow = originalIndex === 1;
+                const isDataRow = originalIndex >= 2 && !isTotalRow;
+                
+                const consumptionF2 = parseFloat(row[5]) || 0;
+
+                if (isTotalRow) {
+                    tr.classList.add("total-row");
+                }
+                
+                if (consumptionF2 > 0 && isDataRow) {
+                    tr.style.backgroundColor = 'rgba(0, 180, 216, 0.1)';
+                    tr.style.borderRight = '4px solid var(--secondary)';
+                }
+
+                if (isInfoRow) {
+                    tr.style.backgroundColor = '#f0f0f0';
+                    tr.style.fontWeight = 'bold';
+                    tr.style.color = 'var(--primary)';
+                }
+
+                COLUMN_HEADERS.forEach((colDef, c) => {
+                    const td = document.createElement("td");
+                    let cellValue = row[c] !== undefined ? row[c] : "";
+
+                    if (c === 0) td.classList.add('col-a-bg');
+                    if (c === 1) td.classList.add('col-b-bg');
+
+                    if (c === 0 || (c >= 2 && c <= 12)) {
+                        td.textContent = formatNumber(cellValue, false, c);
+                        td.classList.add("number-cell");
+                    } else {
+                        td.textContent = cellValue;
+                    }
+
+                    if (c === 1) {
+                        td.classList.add("name-cell");
+                    }
+
+                    if (c === 5 && consumptionF2 > 0) {
+                        td.style.backgroundColor = 'var(--secondary)';
+                        td.style.color = 'white';
+                        td.style.fontWeight = 'bold';
+                    }
+
+                    if (c === 12 && !isNaN(row[c]) && parseFloat(row[c]) >= LATE_BALANCE_THRESHOLD && isDataRow) {
+                        td.style.backgroundColor = 'var(--danger)';
+                        td.style.color = 'white';
+                        td.fontWeight = 'bold';
+                    }
+
+                    if (colDef.editable && isDataRow) {
+                        td.classList.add("editable");
+                        td.contentEditable = true;
+                        td.setAttribute('data-original-index', originalIndex);
+
+                        td.onfocus = () => {
+                            tr.classList.add('active-row');
+                            
+                            let raw = String(row[c] || "").replace(/,/g, '').trim();
+                            
+                            if (c === 3 || c === 11 || c === 10) {
+                                if ((c === 11 || c === 10) && (raw === "0.00" || raw === "0" || raw === "")) {
+                                     td.textContent = "";
+                                } else {
+                                    td.textContent = parseInt(raw).toString();
+                                }
+                            } else {
+                                td.textContent = raw;
+                            }
+                            
+                            const range = document.createRange();
+                            range.selectNodeContents(td);
+                            const selection = window.getSelection();
+                            selection.removeAllRanges();
+                            selection.addRange(range);
+                        };
+
+                        td.onblur = () => {
+                            tr.classList.remove('active-row');
+                            debouncedSaveCell(originalIndex, c, td);
+                        };
+
+                        td.onkeypress = (e) => {
+                            if (colDef.validation !== 'text' && (e.charCode < 48 || e.charCode > 57) && e.charCode !== 46 && e.key !== 'Enter') {
+                                e.preventDefault();
+                            }
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                td.blur();
+                            }
+                        };
+
+                        syncManager.getPendingTasksFromDB().then(tasks => {
+                            const pendingTask = tasks.find(t => t.row === originalIndex + 1 && COLUMN_HEADERS.find(h => h.col === c).letter === t.col);
+                            if (pendingTask) {
+                                td.classList.add('pending-cell');
+                                td.title = "تغيير معلق - جاري المزامنة";
+                            }
+                        });
+                    }
+                    
+                    if (isInfoRow) {
+                        td.contentEditable = false;
+                    }
+
+                    tr.appendChild(td);
+                });
+
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function renderErrorTable(message) {
+            tableBody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:30px;color:#999;font-size:1.1rem;">
+                    <i class="fas fa-exclamation-triangle fa-2x"></i><br>
+                    <span style="font-weight:700;">${message}</span>
+                </td></tr>`;
+        }
+
+        function debouncedSaveCell(originalIndex, colIndex, cell) {
+            const cellKey = `${originalIndex}_${colIndex}`;
+
+            const currentRawValue = cell.textContent.trim();
+            const oldValue = dataManager.currentData[originalIndex][colIndex];
+
+            const cleanedOldValue = String(oldValue).replace(/,/g, '').trim();
+            const cleanedCurrentValue = String(currentRawValue).replace(/,/g, '').trim();
+            
+            let isUnchanged = false;
+            
+            if (colIndex === 11 || colIndex === 10) {
+                const numOld = parseFloat(cleanedOldValue) || 0;
+                const numCurrent = parseFloat(cleanedCurrentValue) || 0;
+                
+                if ((cleanedCurrentValue === "" || numCurrent === 0) && (cleanedOldValue === "0.00" || numOld === 0)) {
+                    isUnchanged = true;
+                } else {
+                    isUnchanged = (cleanedCurrentValue === cleanedOldValue);
+                }
+            } else if (colIndex === 3) {
+                 isUnchanged = (cleanedCurrentValue === cleanedOldValue);
+            } else {
+                isUnchanged = (cleanedCurrentValue === cleanedOldValue);
+            }
+            
+            if (isUnchanged) {
+                cell.textContent = formatNumber(cleanedOldValue, false, colIndex);
+                clearTimeout(cellSaveTimers.get(cellKey));
+                cellSaveTimers.delete(cellKey);
+                return;
+            }
+            
+            cell.textContent = formatNumber(cleanedCurrentValue, false, colIndex);
+
+            clearTimeout(cellSaveTimers.get(cellKey));
+
+            const newTimer = setTimeout(() => {
+                saveCell(originalIndex, colIndex, cell);
+                cellSaveTimers.delete(cellKey);
+            }, SAVE_DELAY);
+
+            cellSaveTimers.set(cellKey, newTimer);
+        }
+
+        // *** 6. وظائف المساعدة والتهيئة (FormatNumber) ***
+        function formatNumber(value, currency = false, colIndex = -1) {
+            if (value === null || value === undefined || value === "") return "";
+            
+            const cleanValue = String(value).replace(/,/g, '').trim();
+
+            const num = parseFloat(cleanValue);
+            if (isNaN(num)) return value;
+            
+            if (colIndex === 3 || colIndex === 11 || colIndex === 10) {
+                if ((colIndex === 11 || colIndex === 10) && num === 0) return "";
+                
+                 if (colIndex === 3 && num === 0) return "0";
+                
+                return num.toFixed(0).replace(/,/g, '');
+            }
+
+            const needsDecimal = (colIndex >= 4 && colIndex <= 12) || (num % 1 !== 0);
+            
+            const fractionDigits = needsDecimal ? 2 : 0;
+            
+            const formattedWithOptions = num.toLocaleString('en-US', {
+                maximumFractionDigits: fractionDigits,
+                minimumFractionDigits: fractionDigits,
+            });
+            
+            const formatted = formattedWithOptions.replace(/,/g, '');
+            
+            return formatted;
+        }
+
+        function showSaveNotification(isSuccess = true, message = '') {
+            const saveNotification = document.getElementById('saveNotification');
+            saveNotification.innerHTML = `<i class="fas fa-${isSuccess ? 'check' : 'exclamation'}-circle"></i><span>${message}</span>`;
+            saveNotification.className = `save-notification ${isSuccess ? '' : 'error'}`;
+            saveNotification.classList.add('show');
+
+            setTimeout(() => saveNotification.classList.remove('show'), 3000);
+        }
+
+        function updateOnlineStatus() {
+            if (navigator.onLine) {
+                onlineStatusEl.textContent = "متصل بالشبكة";
+                onlineStatusEl.className = 'online';
+
+                setTimeout(() => {
+                    syncManager.syncImmediately();
+                    dataManager.loadData(false);
+                }, 500);
+
+            } else {
+                onlineStatusEl.textContent = "غير متصل بالشبكة";
+                onlineStatusEl.className = 'offline';
+                syncManager.hideSyncIndicator();
+                updateStatus('غير متصل. تعمل في وضع عدم الاتصال (بيانات محلية)', false, true);
+            }
+        }
+
+        function updateStatus(status, isSaving = false, isError = false) {
+            const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            statusText.textContent = `${status} - ${now}`;
+
+            statusIndicator.classList.remove('saving', 'saved', 'error');
+            if (isSaving) {
+                statusIndicator.classList.add('saving');
+            } else if (isError) {
+                statusIndicator.classList.add('error');
+            } else {
+                statusIndicator.classList.add('saved');
+            }
+        }
+
+        function autoRefreshToggle() {
+            isAutoRefresh = !isAutoRefresh;
+
+            if (isAutoRefresh) {
+                autoRefreshBtn.innerHTML = '<i class="fas fa-sync fa-spin"></i> التحديث التلقائي: مفعل';
+                autoRefreshBtn.style.backgroundColor = 'var(--success)';
+                dataManager.startAutoRefresh();
+            } else {
+                autoRefreshBtn.innerHTML = '<i class="fas fa-sync"></i> التحديث التلقائي: غير مفعل';
+                autoRefreshBtn.style.backgroundColor = '#17a2b8';
+                dataManager.stopAutoRefresh();
+            }
+        }
+
+        function setDefaultMonth() {
+            const today = new Date();
+            const currentMonth = today.getMonth() + 1;
+            const monthOption = `شهر ${currentMonth}`;
+
+            for (let i = 0; i < monthSelect.options.length; i++) {
+                if (monthSelect.options[i].value === monthOption) {
+                    monthSelect.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        function startPreloadData() {
+            const villages = Object.keys(villageAPIs);
+            const monthOptions = Array.from(monthSelect.options).map(opt => opt.value);
+
+            const preloadBtn = document.getElementById('preloadBtn');
+            preloadBtn.disabled = true;
+            preloadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+
+            const totalTasks = villages.length * monthOptions.length;
+            let completedTasks = 0;
+            let failedTasks = 0;
+
+            const runPreload = async () => {
+                try {
+                    updateStatus(`بدء التحميل المسبق لـ ${totalTasks} مهمة...`, true);
+
+                    for (const village of villages) {
+                        const apiURL = villageAPIs[village];
+                        for (const month of monthOptions) {
+                            completedTasks++;
+                            const progress = `${completedTasks}/${totalTasks}`;
+                            updateStatus(`جاري تحميل: ${village} - ${month} (${progress})`, true);
+
+                            try {
+                                if (!navigator.onLine) throw new Error("غير متصل بالإنترنت.");
+
+                                const timestamp = new Date().getTime();
+                                const res = await fetch(`${apiURL}?sheet=${encodeURIComponent(month)}&t=${timestamp}`, { signal: AbortSignal.timeout(20000) });
+                                const rawData = await res.json();
+
+                                if (rawData && rawData.error) throw new Error(rawData.error);
+
+                                await saveDataLocally(village, month, rawData);
+
+                            } catch (error) {
+                                console.warn(`فشل تحميل: ${village} - ${month}`, error.message);
+                                failedTasks++;
+                            }
+                        }
+                    }
+
+                    if (failedTasks === 0) {
+                        showSaveNotification(true, `اكتمل التحميل المسبق بنجاح لـ ${totalTasks} مهمة!`);
+                    } else {
+                        showSaveNotification(false, `اكتمل التحميل المسبق مع ${failedTasks} فشل. يرجى مراجعة الاتصال.`);
+                    }
+
+                    updateStatus('اكتمل التحميل المسبق وجاهز للعمل دون اتصال');
+
+                } catch (globalError) {
+                    showSaveNotification(false, 'فشل عام في عملية التحميل المسبق.');
+                    updateStatus('فشل عام في التحميل المسبق', false, true);
+                } finally {
+                    preloadBtn.disabled = false;
+                    preloadBtn.innerHTML = '<i class="fas fa-download"></i> تحميل البيانات للعمل بدون نت';
+                }
+            };
+
+            runPreload();
+        }
+
+        function exportToExcel() { window.open('https://script.google.com/macros/s/AKfycby5t4c0M4tK1k8R6GvR-e9D3QhT1qQ_t5XnF6X1A_9I4K0X3K0B/exec', '_blank'); }
+        function printTable() { window.print(); }
+
+        // *** 7. الرسوم البيانية والتنبيهات ***
+        function initCharts(metrics, activeData) {
+            const consumptionCtx = document.getElementById('consumptionChart').getContext('2d');
+            const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+
+            const ranges = {
+                '1-8 م³': 0,
+                '9م³ فأكثر': 0,
+                'صفر/سالب': 0
+            };
+
+            activeData.forEach(row => {
+                const consF1 = parseFloat(row[4]) || 0;
+                const consF2 = parseFloat(row[5]) || 0;
+                
+                if (consF1 > 0 || consF2 > 0) {
+                     if (consF2 > 0) {
+                        ranges['9م³ فأكثر']++;
+                    } else if (consF1 > 0) {
+                        ranges['1-8 م³']++;
+                    }
+                } else {
+                    ranges['صفر/سالب']++;
+                }
+            });
+
+            if (consumptionChartInstance) consumptionChartInstance.destroy();
+            consumptionChartInstance = new Chart(consumptionCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(ranges),
+                    datasets: [{
+                        label: 'عدد المشتركين',
+                        data: Object.values(ranges),
+                        backgroundColor: [
+                            'rgba(144, 224, 239, 0.8)',
+                            'rgba(0, 119, 182, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ],
+                        borderColor: 'white',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            const remaining = metrics.totalRemaining || 0;
+            const paid = metrics.totalPaid || 0;
+
+            if (paymentChartInstance) paymentChartInstance.destroy();
+            paymentChartInstance = new Chart(paymentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['المسدّد', 'المتبقي'],
+                    datasets: [{
+                        data: [paid, remaining],
+                        backgroundColor: ['var(--success)', 'var(--danger)'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'حالة الدفع (ريال)' },
+                    }
+                }
+            });
+        }
+
+        function updateAlerts(activeData) {
+
+            toggleAlertsBtn = toggleAlertsBtn || document.getElementById('toggleAlertsBtn');
+
+            const highBalanceRows = activeData.filter(row => (parseFloat(row[12]) || 0) >= LATE_BALANCE_THRESHOLD);
+            const reverseReadingRows = activeData.filter(row => (parseFloat(row[3]) || 0) < (parseFloat(row[2]) || 0));
+            const zeroConsumptionRows = activeData.filter(row => (parseFloat(row[4]) || 0) <= 0 && (parseFloat(row[5]) || 0) <= 0);
+
+            let alertsList = "";
+            let totalAlerts = 0;
+
+            highBalanceRows.forEach(row => {
+                alertsList += `<li class="error-item">المشترك **${row[1]}** (عداد: ${row[0]}) متبقي عليه **${formatNumber(row[12], false, 12)}**</li>`;
+                totalAlerts++;
+            });
+
+            reverseReadingRows.forEach(row => {
+                alertsList += `<li class="error-item">قراءة عكسية للمشترك **${row[1]}**: حالية ${formatNumber(row[3], false, 3)} < سابقة ${formatNumber(row[2], false, 2)}</li>`;
+                totalAlerts++;
+            });
+
+            zeroConsumptionRows.forEach(row => {
+                alertsList += `<li class="warning-item">المشترك **${row[1]}** (عداد: ${row[0]}) استهلاكه **صفر/سالب** (يجب التأكد من العداد).</li>`;
+                totalAlerts++;
+            });
+
+            if (totalAlerts > 0) {
+                alertSection.innerHTML = `
+                    <p style="font-weight: 700;"><i class="fas fa-exclamation-circle"></i> تنبيهات وملاحظات (${totalAlerts}):</p>
+                    <ul>${alertsList}</ul>
+                `;
+
+                if (alertsVisible) {
+                    alertSection.style.display = 'block';
+                }
+
+                if (toggleAlertsBtn) {
+                    toggleAlertsBtn.innerHTML = alertsVisible ? '<i class="fas fa-eye-slash"></i> إخفاء التنبيهات' : '<i class="fas fa-eye"></i> إظهار التنبيهات';
+                    toggleAlertsBtn.style.backgroundColor = alertsVisible ? 'var(--secondary)' : 'var(--info)';
+                }
+
+            } else {
+                alertSection.style.display = 'none';
+                if (toggleAlertsBtn) {
+                    alertsVisible = false;
+                    toggleAlertsBtn.innerHTML = '<i class="fas fa-eye"></i> إظهار التنبيهات';
+                    toggleAlertsBtn.style.backgroundColor = 'var(--info)';
+                }
+            }
+        }
+
+        function toggleAlertsDisplay() {
+            const alertSection = document.getElementById('alertSection');
+            toggleAlertsBtn = toggleAlertsBtn || document.getElementById('toggleAlertsBtn');
+
+            alertsVisible = !alertsVisible;
+
+            if (alertsVisible) {
+                if (alertSection.innerHTML.trim() !== "" && alertSection.querySelector('ul')?.children.length > 0) {
+                    alertSection.style.display = 'block';
+                }
+                toggleAlertsBtn.innerHTML = '<i class="fas fa-eye-slash"></i> إخفاء التنبيهات';
+                toggleAlertsBtn.style.backgroundColor = 'var(--secondary)';
+            } else {
+                alertSection.style.display = 'none';
+                toggleAlertsBtn.innerHTML = '<i class="fas fa-eye"></i> إظهار التنبيهات';
+                toggleAlertsBtn.style.backgroundColor = 'var(--info)';
+            }
+        }
+        
+        // *** 8. ميزة الذكاء الاصطناعي (AI Analysis) ***
+        const AI_ANALYSIS_FUNCTION = {
+            
+            generateReport: function() {
+                aiAnalysisSection.style.display = 'block';
+                aiAnalysisContent.innerHTML = `<div style="text-align: center; color: var(--ai-color); padding: 20px;">
+                    <i class="fas fa-sync-alt fa-spin fa-2x"></i>
+                    <p style="margin-top: 10px;">جاري تحليل بيانات ${villageSelect.value} لشهر ${monthSelect.value}...</p>
+                </div>`;
+                aiAnalysisBtn.disabled = true;
+
+                setTimeout(() => {
+                    const report = this._analyzeData();
+                    this._renderReport(report);
+                    aiAnalysisBtn.disabled = false;
+                }, 1000);
+            },
+
+            _analyzeData: function() {
+                const metrics = dataManager.metrics;
+                const activeData = dataManager.activeData;
+                const villageName = villageSelect.value;
+                const monthName = monthSelect.value;
+
+                if (activeData.length === 0) {
+                    return { summary: `لا توجد بيانات للمشتركين في قرية ${villageName} لهذا الشهر. يرجى التأكد من تحميل البيانات أولاً.`, recommendations: [] };
+                }
+
+                const totalRequired = metrics.totalRequired || 0;
+                const totalPaid = metrics.totalPaid || 0;
+                const collectionRate = metrics.collectionRate || 0;
+                const totalSubscribers = metrics.totalSubscribers || 0;
+                const totalConsumption = metrics.totalConsumption || 0;
+                const totalHighConsumption = metrics.totalHighConsumption || 0;
+                
+                const highBalanceRows = activeData.filter(row => (parseFloat(row[12]) || 0) >= LATE_BALANCE_THRESHOLD);
+                const highConsumptionRows = activeData.filter(row => (parseFloat(row[5]) || 0) > 0);
+                const zeroConsumptionCount = activeData.filter(row => (parseFloat(row[4]) || 0) <= 0 && (parseFloat(row[5]) || 0) <= 0).length;
+
+                let summary = `
+                    <p style="font-size: 1.1rem; font-weight: 500; border-bottom: 2px solid var(--primary); padding-bottom: 10px;">
+                        ملخص الأداء المالي والتشغيلي لقرية **${villageName}** في **${monthName}**:
+                    </p>
+                    <p>
+                        بلغ إجمالي الإيرادات المطلوبة لهذا الشهر **${formatNumber(totalRequired)}** ريال، تم تحصيل **${formatNumber(totalPaid)}** ريال منها، 
+                        بمعدل تحصيل يبلغ **${formatNumber(collectionRate, false)}%**.
+                    </p>
+                    <p>
+                        إجمالي الاستهلاك بلغ **${formatNumber(totalConsumption)}** متر مكعب، وشارك **${highConsumptionRows.length}** مشترك
+                        في استهلاك الفئة العليا (9م³ فأكثر)، بإجمالي **${formatNumber(totalHighConsumption)}** م³.
+                    </p>
+                `;
+
+                let recommendations = [];
+
+                if (collectionRate < 70) {
+                    recommendations.push({
+                        title: `توصية مالية عاجلة: رفع معدل التحصيل (المعدل الحالي: ${formatNumber(collectionRate, false)}%)`,
+                        detail: `معدل التحصيل منخفض جداً. يجب التركيز على المشتركين المتأخرين الذين يتجاوز عددهم **${highBalanceRows.length}** مشترك. يوصى بإرسال تنبيهات عاجلة لهذه المجموعة.`
+                    });
+                } else if (collectionRate < 95) {
+                     recommendations.push({
+                        title: `توصية مالية: تحسين الأداء (المعدل الحالي: ${formatNumber(collectionRate, false)}%)`,
+                        detail: `معدل التحصيل جيد لكن ما زالت هناك فرصة لزيادته. استهدف المشتركين الأقل تأخراً لتقليل الرصيد المتبقي الإجمالي.`
+                    });
+                } else {
+                     recommendations.push({
+                        title: `تقييم مالي ممتاز! (المعدل: ${formatNumber(collectionRate, false)}%)`,
+                        detail: `أداء التحصيل لهذا الشهر ممتاز، حافظ على نفس الإجراءات المتبعة لضمان استمرار هذا المستوى.`
+                    });
+                }
+
+                if (totalHighConsumption > totalConsumption * 0.3) {
+                    recommendations.push({
+                        title: `توصية تشغيلية: مراقبة الاستهلاك العالي`,
+                        detail: `ما يقارب ${Math.round((totalHighConsumption / totalConsumption) * 100)}% من إجمالي الاستهلاك يقع في الفئة العليا. يجب مراجعة العدادات في هذه الفئة للتأكد من عدم وجود تسربات كبيرة أو سوء استخدام.`
+                    });
+                }
+
+                if (zeroConsumptionCount > totalSubscribers * 0.1) {
+                    recommendations.push({
+                        title: `توصية فنية: التحقق من عدادات الاستهلاك الصفري/السلبي`,
+                        detail: `يوجد **${zeroConsumptionCount}** مشترك باستهلاك صفري أو سلبي (تقريباً ${Math.round((zeroConsumptionCount / totalSubscribers) * 100)}% من المشتركين). يوصى بزيارة الموقع للتحقق من عدادات هؤلاء المشتركين (التوقف أو القراءة العكسية).`
+                    });
+                }
+
+                return { summary, recommendations };
+            },
+
+            _renderReport: function(report) {
+                let html = `
+                    <div style="font-size: 1.1rem; margin-bottom: 20px;">
+                        ${report.summary}
+                    </div>
+                    
+                    <h3 style="color: var(--ai-color);"><i class="fas fa-lightbulb"></i> توصيات الذكاء الاصطناعي والإجراءات المقترحة</h3>
+                    <ul>
+                `;
+
+                if (report.recommendations && report.recommendations.length > 0) {
+                    report.recommendations.forEach(rec => {
+                        html += `
+                            <li>
+                                <strong>${rec.title}</strong>
+                                <p style="font-size: 0.95rem; color: var(--text-dark); margin-top: 5px;">${rec.detail}</p>
+                            </li>
+                        `;
+                    });
+                } else {
+                    html += `<li>لا توجد توصيات محددة في الوقت الحالي. الأداء يبدو مستقراً.</li>`;
+                }
+
+                html += `</ul>`;
+                aiAnalysisContent.innerHTML = html;
+            }
+        };
+
+        // ====== الكود الجديد للتقرير الشهري فقط ======
+        const MONTHLY_REPORT_URL = 'https://script.google.com/macros/s/AKfycbzQYIsoKc63jXed_Nz0Q8lhQCeqQUvyCQejXzLwrlf-GDu3-LFbDGQr7d6WhgQlFKo-/exec';
+        let allMonthlyData = [];
+        let monthlyAutoRefreshInterval = null;
+        let isMonthlyAutoRefresh = false;
+
+        // تحميل البيانات الشهرية
+        function loadMonthlyData() {
+            const statusMessage = document.getElementById('monthlyStatusMessage');
+            statusMessage.textContent = '⏳ جاري تحميل البيانات...';
+            statusMessage.style.background = '#f1c40f';
+            
+            fetch(MONTHLY_REPORT_URL + '?t=' + new Date().getTime())
+                .then(response => response.json())
+                .then(data => {
+                    allMonthlyData = data;
+                    
+                    const select = document.getElementById('monthlyReportMonthSelect');
+                    select.innerHTML = '<option value="">-- اختر --</option>';
+                    
+                    // إضافة الشهور 1..12
+                    for (let i = 1; i <= 12; i++) {
+                        const opt = document.createElement('option');
+                        opt.value = "شهر " + i;
+                        opt.textContent = "شهر " + i;
+                        select.appendChild(opt);
+                    }
+                    
+                    // إضافة الورقة 13 (الإجمالي)
+                    const totalOpt = document.createElement('option');
+                    totalOpt.value = "الاجمالي";
+                    totalOpt.textContent = "الاجمالي (الورقة 13)";
+                    select.appendChild(totalOpt);
+                    
+                    // إضافة ورقات أخرى إذا وجدت
+                    data.forEach(sheet => {
+                        const sheetName = sheet["اسم الورقة"];
+                        if (sheetName !== "الاجمالي" && !sheetName.startsWith("شهر ")) {
+                            const opt = document.createElement('option');
+                            opt.value = sheetName;
+                            opt.textContent = sheetName;
+                            select.appendChild(opt);
+                        }
+                    });
+                    
+                    statusMessage.textContent = `✅ تم تحميل ${data.length} ورقة بنجاح (${new Date().toLocaleTimeString('ar-SA')})`;
+                    statusMessage.style.background = '#27ae60';
+                    
+                    // تحديث الإحصائيات
+                    updateMonthlyReportStats();
+                    
+                    // إذا كان هناك شهر محدد بالفعل، قم بعرضه
+                    if (select.value) {
+                        displaySelectedMonthlySheet(select.value);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    statusMessage.textContent = '❌ فشل في تحميل البيانات';
+                    statusMessage.style.background = '#e74c3c';
+                });
+        }
+
+        // عرض الورقة المحددة
+        function displaySelectedMonthlySheet(selected) {
+            const container = document.getElementById('monthlyTables');
+            
+            if (!selected) {
+                container.innerHTML = "";
+                return;
+            }
+            
+            // محاولة إيجاد الورقة بالاسم الصحيح
+            let sheet;
+            
+            if (selected === "الاجمالي") {
+                sheet = allMonthlyData.find(s => s["اسم الورقة"] === "الاجمالي");
+            } else {
+                sheet = allMonthlyData.find(s => s["اسم الورقة"] === selected);
+            }
+            
+            if (!sheet) {
+                container.innerHTML = "<p style='text-align: center; padding: 40px;'>لا توجد بيانات لهذا الشهر</p>";
+                return;
+            }
+            
+            let html = '<table class="monthly-table">';
+            
+            sheet["بيانات"].forEach((row, index) => {
+                html += '<tr>';
+                
+                // تلوين الصف 2 و 11 (index يبدأ من 0)
+                if (index === 1) {
+                    html = html.slice(0, -3) + ' class="row2">';
+                } else if (index === 10) {
+                    html = html.slice(0, -3) + ' class="row11">';
+                }
+                
+                row.forEach(cell => {
+                    // تنسيق الأرقام الكبيرة
+                    let displayCell = cell;
+                    if (typeof cell === 'number' && Math.abs(cell) >= 1000) {
+                        displayCell = cell.toLocaleString('ar-SA');
+                    }
+                    
+                    html += `<td>${displayCell}</td>`;
+                });
+                
+                html += '</tr>';
+            });
+            
+            html += '</table>';
+            container.innerHTML = html;
+        }
+
+        // تبديل التحديث التلقائي للتقرير الشهري
+        function toggleMonthlyAutoRefresh() {
+            isMonthlyAutoRefresh = !isMonthlyAutoRefresh;
+            const statusElement = document.getElementById('autoRefreshStatus');
+            
+            if (isMonthlyAutoRefresh) {
+                statusElement.textContent = '⏰ التحديث التلقائي: مفعل (كل 30 ثانية)';
+                statusElement.parentElement.style.background = '#27ae60';
+                
+                monthlyAutoRefreshInterval = setInterval(() => {
+                    loadMonthlyData();
+                    const statusMessage = document.getElementById('monthlyStatusMessage');
+                    statusMessage.textContent = `🔄 تم التحديث تلقائياً (${new Date().toLocaleTimeString('ar-SA')})`;
+                    statusMessage.style.background = '#3498db';
+                }, 30000);
+                
+            } else {
+                statusElement.textContent = '⏰ التحديث التلقائي: غير مفعل';
+                statusElement.parentElement.style.background = '#3498db';
+                
+                if (monthlyAutoRefreshInterval) {
+                    clearInterval(monthlyAutoRefreshInterval);
+                    monthlyAutoRefreshInterval = null;
+                }
+            }
+        }
+
+        // تحديث إحصائيات التقرير الشهري
+        function updateMonthlyReportStats() {
+            const availableMonths = allMonthlyData.filter(sheet => sheet["اسم الورقة"].startsWith("شهر ")).length;
+            
+            document.getElementById('total-villages').textContent = "8";
+            document.getElementById('total-months').textContent = availableMonths;
+            
+            // حساب إجمالي المتبقي من آخر شهر
+            if (allMonthlyData.length > 0) {
+                const lastMonth = allMonthlyData.find(s => s["اسم الورقة"] === "الاجمالي");
+                if (lastMonth && lastMonth["بيانات"] && lastMonth["بيانات"].length > 0) {
+                    const lastRow = lastMonth["بيانات"][lastMonth["بيانات"].length - 1];
+                    if (lastRow.length > 10) {
+                        const totalRemaining = lastRow[10] || 0;
+                        document.getElementById('total-remaining').textContent = totalRemaining.toLocaleString('ar-SA');
+                    }
+                }
+                
+                // آخر شهر متاح
+                const months = allMonthlyData.filter(s => s["اسم الورقة"].startsWith("شهر "));
+                if (months.length > 0) {
+                    const lastMonthName = months[months.length - 1]["اسم الورقة"];
+                    document.getElementById('last-month').textContent = lastMonthName;
+                }
+            }
+        }
+
+        // *** 9. التهيئة الأولية وتبديل الميزات ***
+        function switchFeature(featureName) {
+            document.querySelectorAll('.feature-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            document.getElementById(`${featureName}-content`).classList.add('active');
+            document.querySelector(`.tab-button[data-feature="${featureName}"]`).classList.add('active');
+            
+            if (featureName === 'monthly-report') {
+                loadMonthlyData();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", async function() {
+            try {
+                toggleAlertsBtn = document.getElementById('toggleAlertsBtn');
+
+                db = await openDatabase();
+
+                window.addEventListener('online', updateOnlineStatus);
+                window.addEventListener('offline', updateOnlineStatus);
+                updateOnlineStatus();
+
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(this.timer);
+                    this.timer = setTimeout(() => dataManager.applyFiltersAndSearch(), 300);
+                });
+
+                villageSelect.addEventListener('change', () => {
+                    aiAnalysisSection.style.display = 'none';
+                    dataManager.loadData(true);
+                });
+                monthSelect.addEventListener('change', () => {
+                    aiAnalysisSection.style.display = 'none';
+                    dataManager.loadData(true);
+                });
+
+                toggleLateBalancesBtn.addEventListener('click', () => {
+                    dataManager.toggleLateBalances();
+                });
+
+                // إضافة مستمع للحدث عند تغيير اختيار الشهر في التقرير الشهري
+                document.getElementById('monthlyReportMonthSelect').addEventListener('change', function() {
+                    displaySelectedMonthlySheet(this.value);
+                });
+
+                setDefaultMonth();
+                dataManager.loadData();
+
+                autoRefreshToggle();
+
+            } catch (error) {
+                console.error("خطأ في التهيئة:", error);
+                updateStatus('خطأ في التهيئة', false, true);
+            }
+            
+            // *** 10. تسجيل عامل الخدمة (Service Worker Registration) ***
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                        .then(registration => {
+                            console.log('✅ Service Worker مسجل بنجاح:', registration.scope);
+                        })
+                        .catch(error => {
+                            console.error('❌ فشل تسجيل Service Worker:', error);
+                        });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
